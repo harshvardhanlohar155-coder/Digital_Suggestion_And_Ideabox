@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Register — IdeaBox{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div style="font-size:2.8rem;color:var(--accent)"><i class="bi bi-person-plus-fill"></i></div>
+          <h2 class="mt-2 mb-1">Create Account</h2>
+          <p class="text-muted small">Join IdeaBox and start sharing your ideas</p>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label fw-500">{{ field.label }}</label>
+            <input
+              type="{{ field.field.widget.input_type }}"
+              name="{{ field.html_name }}"
+              class="form-control {% if field.errors %}is-invalid{% endif %}"
+              value="{{ field.value|default:'' }}"
+              {% if field.field.required %}required{% endif %}
+            >
+            {% if field.help_text %}
+              <div class="form-text text-muted" style="font-size:.8rem">{{ field.help_text }}</div>
+            {% endif %}
+            {% for error in field.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+          {% endfor %}
+
+          <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="bi bi-person-check me-2"></i>Create Account
+            </button>
+          </div>
+        </form>
+
+        <hr class="my-4">
+        <p class="text-center text-muted small mb-0">
+          Already have an account?
+          <a href="{% url 'login' %}" class="fw-600" style="color:var(--accent)">Sign in here</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

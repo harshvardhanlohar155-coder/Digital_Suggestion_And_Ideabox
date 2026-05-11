@@ -1,0 +1,404 @@
+{% extends 'base.html' %}
+{% block title %}My Suggestions — IdeaBox{% endblock %}
+
+{% block extra_css %}
+<style>
+/* User suggestions page specific styles */
+.user-page-header {
+  background: linear-gradient(135deg, #fef7ee, #fed7aa);
+  border-bottom: 2px solid #fdba74;
+  padding: 2.5rem 0;
+  margin-bottom: 2rem;
+}
+
+.user-stat-bar {
+  background: linear-gradient(135deg, #fff7ed, #ffedd5);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid #fed7aa;
+}
+
+.user-suggestion-card {
+  border: 1px solid #f1f5f9;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.user-suggestion-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+}
+
+.user-suggestion-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+}
+
+.user-suggestion-card.idea::before {
+  background: linear-gradient(180deg, #3b82f6, #60a5fa);
+}
+
+.user-suggestion-card.complaint::before {
+  background: linear-gradient(180deg, #ef4444, #f87171);
+}
+
+.user-suggestion-card.feedback::before {
+  background: linear-gradient(180deg, #10b981, #34d399);
+}
+
+/* Status indicators with animations */
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 50px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.status-indicator.pending {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #92400e;
+}
+
+.status-indicator.pending::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+  animation: pulse-dot 2s infinite;
+}
+
+.status-indicator.reviewed {
+  background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+  color: #1e40af;
+}
+
+.status-indicator.reviewed::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3b82f6;
+}
+
+.status-indicator.approved {
+  background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+  color: #065f46;
+}
+
+.status-indicator.approved::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.status-indicator.rejected {
+  background: linear-gradient(135deg, #fee2e2, #fecaca);
+  color: #991b1b;
+}
+
+.status-indicator.rejected::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* Category tags */
+.user-category-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.user-category-tag.idea {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.user-category-tag.complaint {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.user-category-tag.feedback {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+/* Admin reply preview */
+.admin-reply-preview {
+  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+  border-left: 3px solid #3b82f6;
+  border-radius: 0 8px 8px 0;
+  padding: 1rem 1.25rem;
+  margin-top: 1rem;
+}
+
+.admin-reply-preview .reply-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #1e40af;
+  margin-bottom: 0.5rem;
+}
+
+/* Empty state */
+.user-empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: linear-gradient(135deg, #fff7ed, #ffedd5);
+  border-radius: 16px;
+  border: 2px dashed #fdba74;
+}
+
+.user-empty-state i {
+  font-size: 4rem;
+  color: #fdba74;
+  margin-bottom: 1.5rem;
+  display: block;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* New suggestion button */
+.btn-new-suggestion {
+  background: linear-gradient(135deg, #d4622a, #e8893d);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 0.6rem 1.25rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-new-suggestion:hover {
+  background: linear-gradient(135deg, #b8501e, #d4622a);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(212,98,42,0.3);
+  color: #fff;
+}
+
+/* Card body positioning */
+.user-suggestion-card .card-body {
+  position: relative;
+}
+
+/* Date badge */
+.date-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+/* View button */
+.btn-view-suggestion {
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.4rem 1rem;
+  font-size: 0.8rem;
+  color: #475569;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.btn-view-suggestion:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #1e293b;
+  transform: translateY(-1px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .user-suggestion-card .card-body {
+    padding: 1.25rem !important;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="user-page-header">
+  <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h2 class="mb-0">
+        <i class="bi bi-journal-text me-2" style="color:#d4622a"></i>My Suggestions
+      </h2>
+      <p class="text-muted mb-0 mt-1">Track and manage all your submitted ideas</p>
+    </div>
+    <a href="{% url 'submit_suggestion' %}" class="btn btn-new-suggestion">
+      <i class="bi bi-plus-lg"></i>New Suggestion
+    </a>
+  </div>
+</div>
+
+<div class="container pb-5">
+  {% if suggestions %}
+    <!-- Stats bar -->
+    <div class="user-stat-bar">
+      <div class="row g-3">
+        <div class="col-6 col-md-3">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-chat-square-text" style="font-size:1.5rem;color:#d4622a"></i>
+            <div>
+              <div class="fw-bold" style="font-size:1.25rem">{{ suggestions.count }}</div>
+              <div class="text-muted small">Total</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-hourglass-split" style="font-size:1.5rem;color:#f59e0b"></i>
+            <div>
+              <div class="fw-bold" style="font-size:1.25rem">{{ pending_count|default:0 }}</div>
+              <div class="text-muted small">Pending</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle" style="font-size:1.5rem;color:#10b981"></i>
+            <div>
+              <div class="fw-bold" style="font-size:1.25rem">{{ approved_count|default:0 }}</div>
+              <div class="text-muted small">Approved</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-reply" style="font-size:1.5rem;color:#3b82f6"></i>
+            <div>
+              <div class="fw-bold" style="font-size:1.25rem">{{ replied_count|default:0 }}</div>
+              <div class="text-muted small">Replies</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-muted mb-4">
+      <i class="bi bi-info-circle me-1"></i>
+      Showing {{ suggestions.count }} submission{{ suggestions.count|pluralize }}
+    </p>
+
+    <div class="row g-3">
+      {% for s in suggestions %}
+      <div class="col-12">
+        <div class="card user-suggestion-card {{ s.category }} p-0 overflow-hidden">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+              <div class="flex-grow-1">
+                <!-- Category + anonymous badge -->
+                <div class="d-flex gap-2 mb-2 flex-wrap">
+                  <span class="user-category-tag {{ s.category }}">
+                    {% if s.category == 'idea' %}<i class="bi bi-lightbulb"></i>
+                    {% elif s.category == 'complaint' %}<i class="bi bi-exclamation-triangle"></i>
+                    {% else %}<i class="bi bi-chat-dots"></i>{% endif %}
+                    {{ s.get_category_display }}
+                  </span>
+                  {% if s.is_anonymous %}
+                    <span class="user-category-tag" style="background:#f1f5f9;color:#64748b">
+                      <i class="bi bi-incognito me-1"></i>Anonymous
+                    </span>
+                  {% endif %}
+                </div>
+
+                <h5 class="mb-2" style="font-family:'DM Serif Display',serif">
+                  <a href="{% url 'suggestion_detail' s.pk %}" class="text-decoration-none" style="color:var(--ink)">
+                    {{ s.title }}
+                  </a>
+                </h5>
+                <p class="text-muted small mb-0" style="max-width:700px">
+                  {{ s.description|truncatechars:180 }}
+                </p>
+              </div>
+
+              <!-- Status badge + date -->
+              <div class="text-end flex-shrink-0">
+                <span class="status-indicator {{ s.status }}">
+                  {{ s.get_status_display }}
+                </span>
+                <div class="mt-2">
+                  <span class="date-badge">
+                    <i class="bi bi-calendar3"></i>{{ s.submitted_at|date:"d M Y" }}
+                  </span>
+                </div>
+                <div class="mt-2">
+                  <a href="{% url 'suggestion_detail' s.pk %}" class="btn-view-suggestion">
+                    <i class="bi bi-eye"></i>View
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin reply preview -->
+            {% if s.admin_reply %}
+            <div class="admin-reply-preview">
+              <div class="reply-header">
+                <i class="bi bi-reply-all-fill"></i>
+                Admin Response
+              </div>
+              <p class="small text-muted mb-0">{{ s.admin_reply|truncatechars:250 }}</p>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  {% else %}
+    <!-- Empty state -->
+    <div class="user-empty-state">
+      <i class="bi bi-inbox"></i>
+      <h4 class="mt-3 mb-2">No suggestions yet</h4>
+      <p class="text-muted mb-3">You haven't submitted any suggestions. Share your first idea!</p>
+      <a href="{% url 'submit_suggestion' %}" class="btn btn-new-suggestion">
+        <i class="bi bi-plus-lg me-1"></i>Submit Your First Idea
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Submit a Suggestion — IdeaBox{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h2><i class="bi bi-plus-circle me-2" style="color:var(--accent)"></i>Submit a Suggestion</h2>
+    <p class="text-muted mb-0 mt-1">Share your idea, complaint, or feedback. Your input helps us improve.</p>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+
+      <!-- Anonymous notice for guests -->
+      {% if not user.is_authenticated %}
+      <div class="alert alert-info d-flex align-items-start gap-2 mb-4">
+        <i class="bi bi-incognito fs-5 mt-1 flex-shrink-0"></i>
+        <div>
+          <strong>You are submitting anonymously.</strong>
+          <a href="{% url 'login' %}">Log in</a> or <a href="{% url 'register' %}">register</a>
+          to track your submissions and see admin replies.
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="card p-4 p-md-5">
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <!-- Title -->
+          <div class="mb-4">
+            <label class="form-label fw-600">
+              <i class="bi bi-fonts me-1"></i>Title <span class="text-danger">*</span>
+            </label>
+            {{ form.title }}
+            {% for error in form.title.errors %}
+              <div class="text-danger small mt-1">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <!-- Category -->
+          <div class="mb-4">
+            <label class="form-label fw-600">
+              <i class="bi bi-tag me-1"></i>Category <span class="text-danger">*</span>
+            </label>
+            {{ form.category }}
+            {% for error in form.category.errors %}
+              <div class="text-danger small mt-1">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <!-- Description -->
+          <div class="mb-4">
+            <label class="form-label fw-600">
+              <i class="bi bi-text-left me-1"></i>Description <span class="text-danger">*</span>
+            </label>
+            {{ form.description }}
+            {% for error in form.description.errors %}
+              <div class="text-danger small mt-1">{{ error }}</div>
+            {% endfor %}
+            <div class="form-text">Be as specific as possible — it helps us understand your suggestion better.</div>
+          </div>
+
+          <!-- Anonymous checkbox (only for logged-in users) -->
+          {% if user.is_authenticated and form.is_anonymous %}
+          <div class="mb-4">
+            <div class="form-check">
+              {{ form.is_anonymous }}
+              <label class="form-check-label" for="{{ form.is_anonymous.id_for_label }}">
+                <i class="bi bi-incognito me-1"></i>{{ form.is_anonymous.label }}
+              </label>
+              <div class="form-text">{{ form.is_anonymous.help_text }}</div>
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="d-grid mt-2">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="bi bi-send me-2"></i>Submit Suggestion
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tips -->
+      <div class="card mt-4 p-4" style="border-left:4px solid var(--accent2)">
+        <h6 class="mb-3"><i class="bi bi-info-circle me-1" style="color:var(--accent2)"></i>Tips for a great suggestion</h6>
+        <ul class="text-muted small mb-0" style="padding-left:1.2rem">
+          <li>Use a clear, descriptive title</li>
+          <li>Explain the problem before proposing a solution</li>
+          <li>Keep it focused — one idea per submission</li>
+          <li>Check the category that best fits your submission</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

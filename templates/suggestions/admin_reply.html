@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Review Suggestion #{{ suggestion.pk }} — IdeaBox{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-sm btn-outline-secondary mb-3">
+      <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+    <h2><i class="bi bi-shield-check me-2" style="color:var(--accent)"></i>Review Suggestion #{{ suggestion.pk }}</h2>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div class="row g-4 justify-content-center">
+
+    <!-- Suggestion details (read-only) -->
+    <div class="col-lg-6">
+      <div class="card p-4 h-100">
+        <h5 class="mb-3 pb-2 border-bottom">
+          <i class="bi bi-chat-square-text me-2" style="color:var(--accent)"></i>Submission Details
+        </h5>
+
+        <div class="mb-3">
+          <div class="text-muted small fw-600 mb-1">TITLE</div>
+          <div class="fw-600 fs-5">{{ suggestion.title }}</div>
+        </div>
+
+        <div class="mb-3">
+          <div class="text-muted small fw-600 mb-1">CATEGORY</div>
+          <span class="category-pill pill-{{ suggestion.category }}">{{ suggestion.get_category_display }}</span>
+        </div>
+
+        <div class="mb-3">
+          <div class="text-muted small fw-600 mb-1">DESCRIPTION</div>
+          <p class="mb-0" style="white-space:pre-wrap;line-height:1.75">{{ suggestion.description }}</p>
+        </div>
+
+        <div class="mb-3">
+          <div class="text-muted small fw-600 mb-1">SUBMITTED BY</div>
+          {% if suggestion.is_anonymous %}
+            <span><i class="bi bi-incognito me-1"></i><em>Anonymous</em></span>
+          {% elif suggestion.user %}
+            <span><i class="bi bi-person me-1"></i>{{ suggestion.user.username }} ({{ suggestion.user.email }})</span>
+          {% else %}
+            <span class="text-muted">—</span>
+          {% endif %}
+        </div>
+
+        <div>
+          <div class="text-muted small fw-600 mb-1">DATES</div>
+          <div class="small text-muted">
+            <i class="bi bi-calendar3 me-1"></i>Submitted: {{ suggestion.submitted_at|date:"d M Y, H:i" }}<br>
+            <i class="bi bi-arrow-clockwise me-1"></i>Last updated: {{ suggestion.updated_at|date:"d M Y, H:i" }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin action form -->
+    <div class="col-lg-5">
+      <div class="card p-4">
+        <h5 class="mb-4 pb-2 border-bottom">
+          <i class="bi bi-pencil-square me-2" style="color:var(--accent2)"></i>Update & Reply
+        </h5>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <div class="mb-4">
+            <label class="form-label fw-600">Status</label>
+            {{ form.status }}
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-600">Admin Reply <span class="text-muted fw-400 small">(optional)</span></label>
+            {{ form.admin_reply }}
+            <div class="form-text">This reply will be visible to the submitter on their My Suggestions page.</div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="bi bi-check-circle me-2"></i>Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Status guide -->
+      <div class="card mt-3 p-3">
+        <div class="small fw-600 mb-2 text-muted">STATUS GUIDE</div>
+        <div class="d-flex flex-column gap-2">
+          <div><span class="badge bg-warning text-dark me-2">Pending</span>Just received, not yet reviewed</div>
+          <div><span class="badge bg-info text-dark me-2">Reviewed</span>Read and being considered</div>
+          <div><span class="badge bg-success me-2">Approved</span>Accepted and will be actioned</div>
+          <div><span class="badge bg-danger me-2">Rejected</span>Not actionable at this time</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

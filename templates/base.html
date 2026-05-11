@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}IdeaBox{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;400;500;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ── Design tokens ──────────────────────────────────────────────────────── */
+    :root {
+      --ink:     #0f1117;
+      --canvas:  #f7f5f0;
+      --cream:   #ede9e0;
+      --accent:  #d4622a;
+      --accent2: #2a6dd4;
+      --muted:   #7a7572;
+      --card-bg: #ffffff;
+      --radius:  12px;
+      --shadow:  0 2px 18px rgba(15,17,23,.08);
+      /* Admin specific colors */
+      --admin-primary: #1e3a5f;
+      --admin-accent:  #3b82f6;
+      --admin-bg:      #f0f4f8;
+      --admin-dark:    #0f172a;
+    }
+
+    /* ── Base ───────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'DM Serif Display', serif;
+    }
+
+    /* ── Animations ─────────────────────────────────────────────────── */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.05); }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-fade-in {
+      animation: fadeInUp 0.5s ease-out;
+    }
+
+    .animate-slide-in {
+      animation: slideIn 0.4s ease-out;
+    }
+
+    .animate-bounce {
+      animation: bounceIn 0.6s ease-out;
+    }
+
+    .hover-pulse:hover {
+      animation: pulse 0.3s ease-in-out;
+    }
+
+    /* ── Navbar ─────────────────────────────────────────────────────── */
+    .navbar {
+      background: var(--ink) !important;
+      padding: 0.85rem 0;
+      box-shadow: 0 2px 12px rgba(0,0,0,.25);
+      transition: all 0.3s ease;
+    }
+
+    /* Admin navbar variant */
+    .navbar-admin {
+      background: var(--admin-dark) !important;
+      border-bottom: 3px solid var(--admin-accent);
+    }
+
+    .navbar-brand {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: #fff !important;
+      letter-spacing: -.5px;
+    }
+    .navbar-brand span { color: var(--accent); }
+
+    .nav-link {
+      color: rgba(255,255,255,.78) !important;
+      font-weight: 500;
+      font-size: .9rem;
+      letter-spacing: .3px;
+      padding: .45rem .9rem !important;
+      border-radius: 6px;
+      transition: background .2s, color .2s, transform .2s;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: rgba(255,255,255,.12);
+      color: #fff !important;
+      transform: translateY(-1px);
+    }
+
+    /* Admin nav link style */
+    .navbar-admin .nav-link:hover, .navbar-admin .nav-link.active {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa !important;
+    }
+
+    .btn-nav-cta {
+      background: var(--accent);
+      color: #fff !important;
+      border-radius: 8px;
+      padding: .4rem 1rem !important;
+      transition: background .2s, transform .2s;
+    }
+    .btn-nav-cta:hover { 
+      background: #b8501e;
+      transform: translateY(-1px);
+    }
+
+    /* ── Cards ──────────────────────────────────────────────────────── */
+    .card {
+      border: none;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      background: var(--card-bg);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+
+    /* ── Suggestion cards ───────────────────────────────────────────── */
+    .suggestion-card {
+      border-left: 4px solid var(--accent);
+      transition: transform .18s, box-shadow .18s;
+    }
+    .suggestion-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 28px rgba(15,17,23,.12);
+    }
+
+    /* Admin suggestion card */
+    .suggestion-card-admin {
+      border-left: 4px solid var(--admin-accent);
+      transition: all 0.25s ease;
+    }
+    .suggestion-card-admin:hover {
+      transform: translateX(4px);
+      box-shadow: 0 4px 20px rgba(59, 130, 246, 0.15);
+    }
+
+    /* ── Category pills ─────────────────────────────────────────────── */
+    .pill-idea      { background: #eaf3ff; color: #1a56db; }
+    .pill-complaint { background: #fff0ed; color: #c23b22; }
+    .pill-feedback  { background: #f0fdf4; color: #166534; }
+    .category-pill  {
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      border-radius: 50px;
+      padding: 3px 10px;
+      display: inline-block;
+      transition: transform 0.2s;
+    }
+    .category-pill:hover {
+      transform: scale(1.05);
+    }
+
+    /* ── Stat cards ─────────────────────────────────────────────────── */
+    .stat-card {
+      border-radius: var(--radius);
+      padding: 1.4rem 1.8rem;
+      color: #fff;
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      transition: transform 0.5s;
+    }
+    .stat-card:hover::before {
+      transform: scale(1.5);
+    }
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .stat-card.orange  { background: linear-gradient(135deg,#d4622a,#e8893d); }
+    .stat-card.blue    { background: linear-gradient(135deg,#2a6dd4,#4a9f5); }
+    .stat-card.green   { background: linear-gradient(135deg,#12834c,#22c55e); }
+    .stat-card .num    { font-family: 'DM Serif Display', serif; font-size: 2.6rem; line-height:1; }
+    .stat-card .label  { font-size: .82rem; opacity: .88; margin-top: .25rem; }
+
+    /* Admin stat cards */
+    .stat-card-admin {
+      border-radius: var(--radius);
+      padding: 1.2rem 1.5rem;
+      color: #fff;
+      transition: all 0.3s ease;
+    }
+    .stat-card-admin:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+    .stat-card-admin.primary  { background: linear-gradient(135deg, #1e3a5f, #3b82f6); }
+    .stat-card-admin.success  { background: linear-gradient(135deg, #059669, #10b981); }
+    .stat-card-admin.warning  { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .stat-card-admin.danger   { background: linear-gradient(135deg, #dc2626, #ef4444); }
+    .stat-card-admin .num     { font-family: 'DM Serif Display', serif; font-size: 2.2rem; line-height:1; }
+    .stat-card-admin .label   { font-size: .78rem; opacity: .85; margin-top: .2rem; }
+
+    /* ── Hero ───────────────────────────────────────────────────────── */
+    .hero {
+      background: var(--ink);
+      color: #fff;
+      padding: 5rem 0 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,98,42,.25) 0%, transparent 70%);
+      top: -120px; right: -80px;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(42,109,212,.2) 0%, transparent 70%);
+      bottom: -80px; left: -60px;
+      pointer-events: none;
+    }
+    .hero h1 { font-size: clamp(2rem,5vw,3.4rem); }
+    .hero p  { color: rgba(255,255,255,.72); font-size: 1.05rem; }
+
+    /* Admin hero variant */
+    .hero-admin {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-admin::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+      top: -150px; right: -100px;
+    }
+
+    /* ── Forms ──────────────────────────────────────────────────────── */
+    .form-control, .form-select {
+      border-radius: 8px;
+      border: 1.5px solid #ddd;
+      font-size: .95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(212,98,42,.15);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      border-radius: 8px;
+      font-weight: 600;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover { 
+      background: #b8501e; 
+      border-color: #b8501e;
+      transform: translateY(-1px);
+    }
+
+    /* Admin button variant */
+    .btn-admin {
+      background: var(--admin-accent);
+      border-color: var(--admin-accent);
+      color: #fff;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .btn-admin:hover {
+      background: #2563eb;
+      border-color: #2563eb;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    /* ── Page header strip ──────────────────────────────────────────── */
+    .page-header {
+      background: var(--cream);
+      border-bottom: 1px solid #e2ddd5;
+      padding: 2.5rem 0 2rem;
+      margin-bottom: 2rem;
+    }
+    .page-header h2 { margin: 0; }
+
+    /* Admin page header */
+    .page-header-admin {
+      background: linear-gradient(135deg, #f0f4f8, #e2e8f0);
+      border-bottom: 2px solid #cbd5e1;
+      padding: 2rem 0;
+      margin-bottom: 2rem;
+    }
+
+    /* ── Footer ─────────────────────────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      color: rgba(255,255,255,.5);
+      padding: 1.5rem 0;
+      font-size: .85rem;
+      margin-top: auto;
+    }
+
+    /* ── Alerts ─────────────────────────────────────────────────────── */
+    .alert { border-radius: var(--radius); border: none; }
+
+    /* ── Admin badge strip ──────────────────────────────────────────── */
+    .admin-strip {
+      background: #1e2130;
+      color: rgba(255,255,255,.6);
+      font-size: .78rem;
+      padding: .3rem 0;
+      text-align: center;
+      letter-spacing: .5px;
+      border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    /* ── Dashboard specific ─────────────────────────────────────────── */
+    .dashboard-card {
+      transition: all 0.3s ease;
+    }
+    .dashboard-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+    }
+
+    /* ── Badge animations ───────────────────────────────────────────── */
+    .badge {
+      transition: all 0.2s ease;
+    }
+    .badge:hover {
+      transform: scale(1.1);
+    }
+
+    /* ── Table enhancements ─────────────────────────────────────────── */
+    .table-hover tbody tr:hover {
+      background-color: rgba(59, 130, 246, 0.05);
+      transition: background-color 0.2s ease;
+    }
+
+    /* ── Quick action buttons ───────────────────────────────────────── */
+    .quick-action {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .quick-action:hover {
+      transform: scale(1.1) rotate(5deg);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+  </style>
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- Admin strip (shown only to staff) -->
+  {% if user.is_staff %}
+  <div class="admin-strip">
+    <i class="bi bi-shield-lock-fill me-1"></i>
+    Staff Mode &nbsp;|&nbsp;
+    <a href="{% url 'admin_dashboard' %}" class="text-warning text-decoration-none">Custom Dashboard</a>
+    &nbsp;|&nbsp;
+    <a href="/admin/" class="text-warning text-decoration-none">Django Admin</a>
+  </div>
+  {% endif %}
+
+  <!-- ── Navbar ── -->
+  <nav class="navbar navbar-expand-lg {% if user.is_staff %}navbar-admin{% endif %}">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'home' %}">
+        <i class="bi bi-lightbulb-fill me-1" style="color:var(--accent)"></i>Idea<span>Box</span>
+        {% if user.is_staff %}
+          <span class="badge bg-warning ms-2" style="font-size:.65rem;vertical-align:middle">
+            <i class="bi bi-shield-check me-0"></i>ADMIN
+          </span>
+        {% endif %}
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+          {# ── Regular User Navigation ── #}
+          {% if not user.is_staff %}
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                 href="{% url 'home' %}"><i class="bi bi-house me-1"></i>Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.url_name == 'submit_suggestion' %}active{% endif %}"
+                 href="{% url 'submit_suggestion' %}"><i class="bi bi-plus-circle me-1"></i>Submit Idea</a>
+            </li>
+            {% if user.is_authenticated %}
+              <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'my_suggestions' %}active{% endif %}"
+                   href="{% url 'my_suggestions' %}"><i class="bi bi-journal-text me-1"></i>My Suggestions</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
+                   href="{% url 'profile' %}"><i class="bi bi-person-circle me-1"></i>{{ user.username }}</a>
+              </li>
+              <li class="nav-item">
+                <form method="post" action="{% url 'logout' %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="nav-link btn btn-link p-0 px-2">
+                    <i class="bi bi-box-arrow-right me-1"></i>Logout
+                  </button>
+                </form>
+              </li>
+            {% else %}
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a>
+              </li>
+              <li class="nav-item ms-1">
+                <a class="nav-link btn-nav-cta" href="{% url 'register' %}">Register</a>
+              </li>
+            {% endif %}
+
+          {# ── Admin/Staff Navigation ── #}
+          {% else %}
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"
+                 href="{% url 'admin_dashboard' %}"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/admin/"><i class="bi bi-gear me-1"></i>Admin Panel</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
+                 href="{% url 'profile' %}"><i class="bi bi-person-circle me-1"></i>{{ user.username }}</a>
+            </li>
+            <li class="nav-item">
+              <form method="post" action="{% url 'logout' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="nav-link btn btn-link p-0 px-2">
+                  <i class="bi bi-box-arrow-right me-1"></i>Logout
+                </button>
+              </form>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Flash messages ── -->
+  {% if messages %}
+  <div class="container mt-3">
+    {% for msg in messages %}
+    <div class="alert alert-{{ msg.tags }} alert-dismissible fade show" role="alert">
+      {{ msg }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ── Main content ── -->
+  <main class="flex-grow-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer>
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span><i class="bi bi-lightbulb-fill me-1" style="color:var(--accent)"></i>IdeaBox — Digital Suggestion Platform</span>
+      <span>Built with Django &amp; Bootstrap 5</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

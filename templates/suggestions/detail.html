@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}{{ suggestion.title }} — IdeaBox{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <a href="{% url 'my_suggestions' %}" class="btn btn-sm btn-outline-secondary mb-3">
+      <i class="bi bi-arrow-left me-1"></i>Back to My Suggestions
+    </a>
+    <h2>{{ suggestion.title }}</h2>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-8">
+
+      <!-- Main suggestion card -->
+      <div class="card p-4 p-md-5 mb-4">
+        <div class="d-flex gap-2 mb-3 flex-wrap">
+          <span class="category-pill pill-{{ suggestion.category }}">
+            {{ suggestion.get_category_display }}
+          </span>
+          {% if suggestion.is_anonymous %}
+            <span class="category-pill" style="background:#f3f4f6;color:#6b7280">
+              <i class="bi bi-incognito me-1"></i>Anonymous
+            </span>
+          {% endif %}
+          <span class="badge {{ suggestion.get_status_badge_class }} rounded-pill align-self-center px-3">
+            {{ suggestion.get_status_display }}
+          </span>
+        </div>
+
+        <p class="mb-0" style="line-height:1.75;white-space:pre-wrap">{{ suggestion.description }}</p>
+
+        <hr class="my-4">
+        <div class="d-flex gap-4 text-muted small flex-wrap">
+          <span><i class="bi bi-calendar3 me-1"></i>Submitted: {{ suggestion.submitted_at|date:"d M Y, H:i" }}</span>
+          <span><i class="bi bi-arrow-clockwise me-1"></i>Updated: {{ suggestion.updated_at|date:"d M Y, H:i" }}</span>
+        </div>
+      </div>
+
+      <!-- Admin reply (if any) -->
+      {% if suggestion.admin_reply %}
+      <div class="card p-4 p-md-5" style="border-left:4px solid var(--accent2)">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div style="font-size:1.5rem;color:var(--accent2)"><i class="bi bi-shield-check-fill"></i></div>
+          <div>
+            <div class="fw-700" style="color:var(--accent2)">Admin Reply</div>
+            <div class="text-muted small">{{ suggestion.updated_at|date:"d M Y" }}</div>
+          </div>
+        </div>
+        <p class="mb-0" style="line-height:1.75;white-space:pre-wrap">{{ suggestion.admin_reply }}</p>
+      </div>
+      {% else %}
+      <div class="card p-4 text-center text-muted">
+        <i class="bi bi-hourglass-split fs-4 mb-2"></i>
+        <p class="mb-0 small">No admin reply yet. We'll review your suggestion soon.</p>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,3 @@
+Django>=5.0,<6.0
+# Uncomment below if you switch to MySQL:
+# mysqlclient>=2.2

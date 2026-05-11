@@ -1,0 +1,47 @@
+[
+  {
+    "model": "suggestions.suggestion",
+    "pk": 1,
+    "fields": {
+      "user": null,
+      "is_anonymous": true,
+      "title": "Add a dark mode to the portal",
+      "description": "Many users work late and a dark mode option would reduce eye strain significantly. Please consider adding a toggle in the profile settings.",
+      "category": "idea",
+      "status": "pending",
+      "admin_reply": null,
+      "submitted_at": "2024-03-01T09:15:00Z",
+      "updated_at":   "2024-03-01T09:15:00Z"
+    }
+  },
+  {
+    "model": "suggestions.suggestion",
+    "pk": 2,
+    "fields": {
+      "user": null,
+      "is_anonymous": true,
+      "title": "Response times are too slow on Fridays",
+      "description": "Every Friday afternoon the system becomes noticeably slow. It seems like a resource or caching issue. Please investigate.",
+      "category": "complaint",
+      "status": "reviewed",
+      "admin_reply": "Thank you for reporting this. Our team has identified the bottleneck and a fix is being deployed next week.",
+      "submitted_at": "2024-03-05T14:30:00Z",
+      "updated_at":   "2024-03-06T10:00:00Z"
+    }
+  },
+  {
+    "model": "suggestions.suggestion",
+    "pk": 3,
+    "fields": {
+      "user": null,
+      "is_anonymous": true,
+      "title": "Overall experience is excellent",
+      "description": "Just wanted to say the new interface is clean and easy to navigate. The suggestion box is a great addition.",
+      "category": "feedback",
+      "status": "approved",
+      "admin_reply": "Thank you so much! We really appreciate the kind words.",
+      "submitted_at": "2024-03-10T08:00:00Z",
+      "updated_at":   "2024-03-10T11:00:00Z"
+    }
+  }
+]

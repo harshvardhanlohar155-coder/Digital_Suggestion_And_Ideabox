@@ -1,0 +1,329 @@
+{% extends 'base.html' %}
+{% block title %}IdeaBox — Home{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* User home specific styles */
+  .feature-card {
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+  .feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.15) !important;
+  }
+  .feature-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2rem;
+    transition: all 0.3s ease;
+  }
+  .feature-card:hover .feature-icon {
+    transform: scale(1.1) rotate(5deg);
+  }
+  .feature-icon.orange {
+    background: linear-gradient(135deg, rgba(212,98,42,0.15), rgba(212,98,42,0.05));
+    color: var(--accent);
+  }
+  .feature-icon.blue {
+    background: linear-gradient(135deg, rgba(42,109,212,0.15), rgba(42,109,212,0.05));
+    color: var(--accent2);
+  }
+  .feature-icon.green {
+    background: linear-gradient(135deg, rgba(18,131,76,0.15), rgba(18,131,76,0.05));
+    color: #12834c;
+  }
+
+  /* Admin home specific styles */
+  .admin-quick-stats {
+    background: linear-gradient(135deg, #f0f4f8, #e2e8f0);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+  .admin-welcome-card {
+    background: linear-gradient(135deg, #1e3a5f, #3b82f6);
+    border-radius: 16px;
+    padding: 2.5rem;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .admin-welcome-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .admin-action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .admin-action-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 1.2rem;
+    color: #fff;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+  .admin-action-btn:hover {
+    background: rgba(255,255,255,0.2);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+  .admin-action-btn i {
+    font-size: 1.8rem;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  .admin-action-btn span {
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{# ═══════════════════════════════════════════════════════════════ #}
+{# ADMIN HOME VIEW                                                 #}
+{# ═══════════════════════════════════════════════════════════════ #}
+{% if user.is_staff %}
+
+<!-- Admin Hero Section -->
+<section class="hero hero-admin">
+  <div class="container position-relative" style="z-index:1">
+    <div class="row align-items-center py-5">
+      <div class="col-lg-8">
+        <div class="animate-fade-in">
+          <p class="text-uppercase fw-600 mb-2" style="color:rgba(96,165,250,.9);letter-spacing:2px;font-size:.8rem">
+            <i class="bi bi-shield-check me-1"></i>Admin Dashboard
+          </p>
+          <h1 class="fw-bold mb-3">
+            Welcome back, {{ user.username }}!
+          </h1>
+          <p class="mb-4" style="color:rgba(255,255,255,.7);max-width:600px">
+            Manage all suggestions, review submissions, and respond to your team's ideas and feedback from one central dashboard.
+          </p>
+          <div class="d-flex gap-3 flex-wrap">
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-admin btn-lg px-4">
+              <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+            </a>
+            <a href="/admin/" class="btn btn-outline-light btn-lg px-4">
+              <i class="bi bi-gear me-2"></i>Django Admin
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 d-none d-lg-flex justify-content-end">
+        <div style="font-size:10rem;opacity:.12;line-height:1;color:#60a5fa">
+          <i class="bi bi-bar-chart-fill"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Admin Quick Stats -->
+<section class="py-4" style="background:var(--admin-bg);border-bottom:1px solid #cbd5e1">
+  <div class="container">
+    <div class="row g-3 justify-content-center">
+      <div class="col-6 col-md-3">
+        <div class="stat-card-admin primary text-center">
+          <div class="num">{{ total }}</div>
+          <div class="label"><i class="bi bi-chat-square-text me-1"></i>Total</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card-admin warning text-center">
+          <div class="num">{{ pending }}</div>
+          <div class="label"><i class="bi bi-hourglass-split me-1"></i>Pending</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card-admin success text-center">
+          <div class="num">{{ approved }}</div>
+          <div class="label"><i class="bi bi-check-circle me-1"></i>Approved</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card-admin danger text-center">
+          <div class="num">0</div>
+          <div class="label"><i class="bi bi-x-circle me-1"></i>Rejected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Admin Quick Actions -->
+<section class="py-5">
+  <div class="container">
+    <div class="admin-welcome-card animate-fade-in">
+      <div class="row align-items-center">
+        <div class="col-lg-6 mb-4 mb-lg-0">
+          <h3 class="mb-2"><i class="bi bi-lightning-charge me-2"></i>Quick Actions</h3>
+          <p class="mb-0" style="opacity:.85">Jump straight into managing your suggestion box</p>
+        </div>
+        <div class="col-lg-6">
+          <div class="admin-action-grid">
+            <a href="{% url 'admin_dashboard' %}" class="admin-action-btn">
+              <i class="bi bi-inbox"></i>
+              <span>Review Pending</span>
+            </a>
+            <a href="{% url 'admin_dashboard' %}?status=approved" class="admin-action-btn">
+              <i class="bi bi-check-all"></i>
+              <span>View Approved</span>
+            </a>
+            <a href="/admin/suggestions/suggestion/" class="admin-action-btn">
+              <i class="bi bi-list-ul"></i>
+              <span>All Suggestions</span>
+            </a>
+            <a href="/admin/" class="admin-action-btn">
+              <i class="bi bi-people"></i>
+              <span>Manage Users</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ═══════════════════════════════════════════════════════════════ #}
+{# REGULAR USER HOME VIEW                                          #}
+{# ═══════════════════════════════════════════════════════════════ #}
+{% else %}
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container position-relative" style="z-index:1">
+    <div class="row align-items-center">
+      <div class="col-lg-7 animate-fade-in">
+        <p class="text-uppercase fw-600 mb-2" style="color:var(--accent);letter-spacing:2px;font-size:.8rem">
+          <i class="bi bi-megaphone-fill me-1"></i>Your Voice Matters
+        </p>
+        <h1 class="fw-bold mb-3">
+          Share Ideas,<br>Shape the Future
+        </h1>
+        <p class="mb-4" style="max-width:520px">
+          IdeaBox is a secure, trackable digital suggestion platform.
+          Submit ideas, complaints, or feedback — anonymously or as yourself.
+          Every voice is heard.
+        </p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="{% url 'submit_suggestion' %}" class="btn btn-primary btn-lg px-4 hover-pulse">
+            <i class="bi bi-plus-lg me-2"></i>Submit a Suggestion
+          </a>
+          {% if not user.is_authenticated %}
+          <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg px-4">
+            <i class="bi bi-person-plus me-2"></i>Create Account
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-end">
+        <div style="font-size:9rem;opacity:.15;line-height:1" class="animate-bounce">
+          <i class="bi bi-lightbulb"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="py-4" style="background:var(--cream);border-bottom:1px solid #e2ddd5">
+  <div class="container">
+    <div class="row g-3 justify-content-center">
+      <div class="col-sm-4 col-lg-3">
+        <div class="stat-card orange text-center">
+          <div class="num">{{ total }}</div>
+          <div class="label"><i class="bi bi-chat-square-text me-1"></i>Total Submissions</div>
+        </div>
+      </div>
+      <div class="col-sm-4 col-lg-3">
+        <div class="stat-card blue text-center">
+          <div class="num">{{ pending }}</div>
+          <div class="label"><i class="bi bi-hourglass-split me-1"></i>Awaiting Review</div>
+        </div>
+      </div>
+      <div class="col-sm-4 col-lg-3">
+        <div class="stat-card green text-center">
+          <div class="num">{{ approved }}</div>
+          <div class="label"><i class="bi bi-check-circle me-1"></i>Approved Ideas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="py-5">
+  <div class="container">
+    <h2 class="text-center mb-2">How It Works</h2>
+    <p class="text-center text-muted mb-5">Three simple steps to make your voice heard</p>
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="card feature-card h-100 p-4">
+          <div class="feature-icon orange">
+            <i class="bi bi-pencil-square"></i>
+          </div>
+          <h5>1. Write Your Idea</h5>
+          <p class="text-muted small">Fill in the title, description, and pick a category — takes less than a minute.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card feature-card h-100 p-4">
+          <div class="feature-icon blue">
+            <i class="bi bi-send-check"></i>
+          </div>
+          <h5>2. Submit Securely</h5>
+          <p class="text-muted small">Choose to submit with your name or stay anonymous — both are equally welcome.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card feature-card h-100 p-4">
+          <div class="feature-icon green">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+          <h5>3. Track Progress</h5>
+          <p class="text-muted small">Log in to see the status of your suggestions and read admin replies.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA bar -->
+{% if not user.is_authenticated %}
+<section style="background:var(--ink);padding:3rem 0">
+  <div class="container text-center text-white">
+    <h3 class="mb-2">Ready to share your idea?</h3>
+    <p style="color:rgba(255,255,255,.6)" class="mb-4">Register for an account to track all your submissions in one place.</p>
+    <a href="{% url 'register' %}" class="btn btn-primary btn-lg me-3">
+      <i class="bi bi-rocket-takeoff me-2"></i>Get Started
+    </a>
+    <a href="{% url 'submit_suggestion' %}" class="btn btn-outline-light btn-lg">
+      <i class="bi bi-incognito me-2"></i>Submit Anonymously
+    </a>
+  </div>
+</section>
+{% endif %}
+
+{% endif %}
+
+{% endblock %}
